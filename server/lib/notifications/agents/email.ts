@@ -290,12 +290,13 @@ class EmailAgent
   ): Promise<boolean> {
     if (payload.notifyUser) {
       if (
-        !payload.notifyUser.settings ||
-        (payload.notifyUser.settings.hasNotificationType(
-          NotificationAgentKey.EMAIL,
-          type
-        ) ??
-          true)
+        payload.notifyUser.settings?.allowEmailNotifications !== false &&
+        (!payload.notifyUser.settings ||
+          (payload.notifyUser.settings.hasNotificationType(
+            NotificationAgentKey.EMAIL,
+            type
+          ) ??
+            true))
       ) {
         logger.debug('Sending email notification', {
           label: 'Notifications',
@@ -351,6 +352,7 @@ class EmailAgent
         users
           .filter(
             (user) =>
+              user.settings?.allowEmailNotifications !== false &&
               (!user.settings ||
                 (user.settings.hasNotificationType(
                   NotificationAgentKey.EMAIL,

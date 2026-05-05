@@ -11,9 +11,10 @@ import { useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowDownOnSquareIcon } from '@heroicons/react/24/outline';
+import { Permission } from '@server/lib/permissions';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
 import axios from 'axios';
-import { Form, Formik } from 'formik';
+import { Field, Form, Formik } from 'formik';
 import { useRouter } from 'next/router';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
@@ -28,6 +29,9 @@ const messages = defineMessages(
     pgpPublicKeyTip:
       'Encrypt email messages using <OpenPgpLink>OpenPGP</OpenPgpLink>',
     validationPgpPublicKey: 'You must provide a valid PGP public key',
+    allowEmailNotifications: 'Allow email notifications',
+    allowEmailNotificationsTip:
+      'When disabled, this user will not receive any email notifications regardless of their own settings.',
   }
 );
 
@@ -36,6 +40,10 @@ const UserEmailSettings = () => {
   const { addToast } = useToasts();
   const router = useRouter();
   const { user } = useUser({ id: Number(router.query.userId) });
+  const { user: currentUser, hasPermission: currentHasPermission } = useUser();
+  const isAdminViewingOther =
+    currentHasPermission(Permission.MANAGE_USERS) &&
+    currentUser?.id !== user?.id;
   const {
     data,
     error,
@@ -62,6 +70,7 @@ const UserEmailSettings = () => {
       initialValues={{
         pgpKey: data?.pgpKey,
         types: data?.notificationTypes.email ?? ALL_NOTIFICATIONS,
+        allowEmailNotifications: data?.allowEmailNotifications !== false,
       }}
       validationSchema={UserNotificationsEmailSchema}
       enableReinitialize
@@ -78,6 +87,7 @@ const UserEmailSettings = () => {
             notificationTypes: {
               email: values.types,
             },
+            allowEmailNotifications: values.allowEmailNotifications,
           });
           addToast(intl.formatMessage(messages.emailsettingssaved), {
             appearance: 'success',
@@ -104,49 +114,70 @@ const UserEmailSettings = () => {
       }) => {
         return (
           <Form className="section">
-            <div className="form-row">
-              <label htmlFor="pgpKey" className="text-label">
-                <span className="mr-2">
-                  {intl.formatMessage(messages.pgpPublicKey)}
-                </span>
-                <SettingsBadge badgeType="advanced" />
-                <span className="label-tip">
-                  {intl.formatMessage(messages.pgpPublicKeyTip, {
-                    OpenPgpLink: OpenPgpLink,
-                  })}
-                </span>
-              </label>
-              <div className="form-input-area">
-                <div className="form-input-field">
-                  <SensitiveInput
-                    as="field"
-                    type="textarea"
-                    id="pgpKey"
-                    name="pgpKey"
-                    rows="10"
-                    className="font-mono text-xs"
+            {isAdminViewingOther && (
+              <div className="form-row">
+                <label htmlFor="allowEmailNotifications" className="checkbox-label">
+                  {intl.formatMessage(messages.allowEmailNotifications)}
+                  <span className="label-tip">
+                    {intl.formatMessage(messages.allowEmailNotificationsTip)}
+                  </span>
+                </label>
+                <div className="form-input-area">
+                  <Field
+                    type="checkbox"
+                    id="allowEmailNotifications"
+                    name="allowEmailNotifications"
                   />
                 </div>
-                {errors.pgpKey &&
-                  touched.pgpKey &&
-                  typeof errors.pgpKey === 'string' && (
-                    <div className="error">{errors.pgpKey}</div>
-                  )}
               </div>
-            </div>
-            <NotificationTypeSelector
-              user={user}
-              currentTypes={values.types}
-              onUpdate={(newTypes) => {
-                setFieldValue('types', newTypes);
-                setFieldTouched('types');
-              }}
-              error={
-                errors.types && touched.types
-                  ? (errors.types as string)
-                  : undefined
-              }
-            />
+            )}
+            {values.allowEmailNotifications && (
+              <>
+                <div className="form-row">
+                  <label htmlFor="pgpKey" className="text-label">
+                    <span className="mr-2">
+                      {intl.formatMessage(messages.pgpPublicKey)}
+                    </span>
+                    <SettingsBadge badgeType="advanced" />
+                    <span className="label-tip">
+                      {intl.formatMessage(messages.pgpPublicKeyTip, {
+                        OpenPgpLink: OpenPgpLink,
+                      })}
+                    </span>
+                  </label>
+                  <div className="form-input-area">
+                    <div className="form-input-field">
+                      <SensitiveInput
+                        as="field"
+                        type="textarea"
+                        id="pgpKey"
+                        name="pgpKey"
+                        rows="10"
+                        className="font-mono text-xs"
+                      />
+                    </div>
+                    {errors.pgpKey &&
+                      touched.pgpKey &&
+                      typeof errors.pgpKey === 'string' && (
+                        <div className="error">{errors.pgpKey}</div>
+                      )}
+                  </div>
+                </div>
+                <NotificationTypeSelector
+                  user={user}
+                  currentTypes={values.types}
+                  onUpdate={(newTypes) => {
+                    setFieldValue('types', newTypes);
+                    setFieldTouched('types');
+                  }}
+                  error={
+                    errors.types && touched.types
+                      ? (errors.types as string)
+                      : undefined
+                  }
+                />
+              </>
+            )}
             <div className="actions">
               <div className="flex justify-end">
                 <span className="ml-3 inline-flex rounded-md shadow-sm">

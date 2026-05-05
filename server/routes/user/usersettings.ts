@@ -605,6 +605,7 @@ userSettingsRoutes.get<{ id: string }, UserSettingsNotificationsResponse>(
 
       return res.status(200).json({
         emailEnabled: settings.email.enabled,
+        allowEmailNotifications: user.settings?.allowEmailNotifications ?? true,
         pgpKey: user.settings?.pgpKey,
         discordEnabled:
           settings?.discord.enabled && settings.discord.options.enableMentions,
@@ -656,6 +657,9 @@ userSettingsRoutes.post<{ id: string }, UserSettingsNotificationsResponse>(
 
       const discordIds =
         req.body.discordIds?.filter((id: string) => id !== '') ?? [];
+      const canSetEmailRestriction =
+        req.user?.hasPermission(Permission.MANAGE_USERS) &&
+        req.user?.id !== user.id;
 
       if (!user.settings) {
         user.settings = new UserSettings({
@@ -669,6 +673,9 @@ userSettingsRoutes.post<{ id: string }, UserSettingsNotificationsResponse>(
           telegramMessageThreadId: req.body.telegramMessageThreadId,
           telegramSendSilently: req.body.telegramSendSilently,
           notificationTypes: req.body.notificationTypes,
+          ...(canSetEmailRestriction && {
+            allowEmailNotifications: req.body.allowEmailNotifications,
+          }),
         });
       } else {
         user.settings.pgpKey = req.body.pgpKey;
@@ -687,6 +694,10 @@ userSettingsRoutes.post<{ id: string }, UserSettingsNotificationsResponse>(
           user.settings.notificationTypes,
           req.body.notificationTypes
         );
+        if (canSetEmailRestriction) {
+          user.settings.allowEmailNotifications =
+            req.body.allowEmailNotifications;
+        }
       }
 
       await userRepository.save(user);
@@ -702,6 +713,7 @@ userSettingsRoutes.post<{ id: string }, UserSettingsNotificationsResponse>(
         telegramMessageThreadId: user.settings.telegramMessageThreadId,
         telegramSendSilently: user.settings.telegramSendSilently,
         notificationTypes: user.settings.notificationTypes,
+        allowEmailNotifications: user.settings.allowEmailNotifications,
       });
     } catch (e) {
       next({ status: 500, message: e.message });

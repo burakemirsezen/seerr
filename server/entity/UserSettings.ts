@@ -85,6 +85,9 @@ export class UserSettings {
   @Column({ nullable: true })
   public watchlistSyncTv?: boolean;
 
+  @Column({ default: true })
+  public allowEmailNotifications: boolean;
+
   @Column({
     type: 'text',
     nullable: true,

@@ -11,6 +11,7 @@ import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import { CloudIcon, EnvelopeIcon } from '@heroicons/react/24/solid';
+import { Permission } from '@server/lib/permissions';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
 import { useRouter } from 'next/router';
 import { useIntl } from 'react-intl';
@@ -36,6 +37,7 @@ const UserNotificationSettings = ({
   const intl = useIntl();
   const router = useRouter();
   const { user } = useUser({ id: Number(router.query.userId) });
+  const { hasPermission: currentHasPermission } = useUser();
   const { data, error } = useSWR<UserSettingsNotificationsResponse>(
     user ? `/api/v1/user/${user?.id}/settings/notifications` : null
   );
@@ -51,7 +53,10 @@ const UserNotificationSettings = ({
       ),
       route: '/settings/notifications/email',
       regex: /\/settings\/notifications\/email/,
-      hidden: !data?.emailEnabled,
+      hidden:
+        !data?.emailEnabled ||
+        (data?.allowEmailNotifications === false &&
+          !currentHasPermission(Permission.MANAGE_USERS)),
     },
     {
       text: intl.formatMessage(messages.webpush),
