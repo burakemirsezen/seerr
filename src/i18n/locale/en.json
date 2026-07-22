@@ -1539,6 +1539,8 @@
   "components.UserProfile.UserSettings.UserNotificationSettings.UserNotificationsWebPush.webpushhasbeenenabled": "Web push has been enabled.",
   "components.UserProfile.UserSettings.UserNotificationSettings.UserNotificationsWebPush.webpushsettingsfailed": "Web push notification settings failed to save.",
   "components.UserProfile.UserSettings.UserNotificationSettings.UserNotificationsWebPush.webpushsettingssaved": "Web push notification settings saved successfully!",
+  "components.UserProfile.UserSettings.UserNotificationSettings.allowEmailNotifications": "Allow email notifications",
+  "components.UserProfile.UserSettings.UserNotificationSettings.allowEmailNotificationsTip": "When disabled, this user will not receive any email notifications regardless of their own settings.",
   "components.UserProfile.UserSettings.UserNotificationSettings.deviceDefault": "Device Default",
   "components.UserProfile.UserSettings.UserNotificationSettings.discordId": "User IDs",
   "components.UserProfile.UserSettings.UserNotificationSettings.discordIdAdd": "Add User ID",

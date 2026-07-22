@@ -11,8 +11,8 @@ import { useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowDownOnSquareIcon } from '@heroicons/react/24/outline';
-import { Permission } from '@server/lib/permissions';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
+import { Permission } from '@server/lib/permissions';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import { useRouter } from 'next/router';
@@ -116,7 +116,10 @@ const UserEmailSettings = () => {
           <Form className="section">
             {isAdminViewingOther && (
               <div className="form-row">
-                <label htmlFor="allowEmailNotifications" className="checkbox-label">
+                <label
+                  htmlFor="allowEmailNotifications"
+                  className="checkbox-label"
+                >
                   {intl.formatMessage(messages.allowEmailNotifications)}
                   <span className="label-tip">
                     {intl.formatMessage(messages.allowEmailNotificationsTip)}
